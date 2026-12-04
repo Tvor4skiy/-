@@ -1,0 +1,11 @@
+{
+  "name": "Учёт ремонтов телефонов",
+  "short_name": "Ремонты",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0e1218",
+  "theme_color": "#11151c",
+  "lang": "ru",
+  "icons": [{"src":"./icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
+}

@@ -1,113 +1,58 @@
 <!doctype html>
-<html lang="ru">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#11151c">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="Учёт ремонтов">
-  <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="apple-touch-icon" href="./icon.svg">
-  <link rel="stylesheet" href="./styles.css">
-  <title>Учёт ремонтов</title>
-</head>
-<body>
-  <div class="app-shell">
-    <header class="topbar">
-      <div><div class="eyebrow">СЕРВИСНЫЙ ЦЕНТР</div><h1>Учёт ремонтов</h1></div>
-      <button class="icon-btn" id="settingsBtn" aria-label="Информация">⋯</button>
-    </header>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#11151c"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Учёт ремонтов">
+<link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icon.svg">
+<link rel="stylesheet" href="./styles.css"><title>Учёт ремонтов</title></head>
+<body><div class="app-shell">
+<header class="topbar"><div><div class="eyebrow">СЕРВИСНЫЙ ЦЕНТР</div><h1>Учёт ремонтов</h1></div><button class="icon-btn" id="backupBtn" title="Резервная копия">⇩</button></header>
+<main>
+<section id="ordersView" class="view active">
+<div class="section-head"><div><div class="eyebrow">ОБЗОР</div><h2>Заказы</h2></div><button class="primary-btn" id="addOrderBtn">＋ Новый заказ</button></div>
+<div class="stats-grid" id="stats"></div>
+<div class="toolbar"><input id="searchOrders" class="search" placeholder="Поиск: клиент, телефон, модель…">
+<div class="filters"><select id="statusFilter"><option value="all">Все статусы</option><option value="queue">Ожидает очереди</option><option value="work">В работе</option><option value="ready">Готов</option><option value="outsourced">На аутсорсинге</option></select><select id="sortOrders"><option value="new">Сначала новые</option><option value="old">Сначала старые</option></select></div></div>
+<div id="ordersList" class="orders-list"></div><div id="emptyOrders" class="empty hidden"><div class="empty-icon">▤</div><b>Заказов пока нет</b><span>Добавьте первый ремонт.</span><button class="primary-btn" id="emptyAddBtn">＋ Создать заказ</button></div>
+</section>
+<section id="stockView" class="view">
+<div class="section-head"><div><div class="eyebrow">ЗАПЧАСТИ И ПОСТАВЩИКИ</div><h2>Склад</h2></div><button class="primary-btn" id="addPartBtn">＋ Деталь</button></div>
+<div class="subnav"><button class="subtab active" data-stock-tab="parts">Запчасти</button><button class="subtab" data-stock-tab="suppliers">Поставщики</button><button class="subtab" data-stock-tab="ledger">Операции</button></div>
+<div id="partsPanel"><div id="stockSummary" class="stock-summary"></div><div class="toolbar"><input id="searchParts" class="search" placeholder="Поиск запчастей…"></div><div id="stockList" class="stock-list"></div><div id="emptyStock" class="empty hidden"><b>Склад пуст</b><span>Добавьте запчасти.</span></div></div>
+<div id="suppliersPanel" class="hidden"><div class="section-head inner-head"><h3>Мои поставщики</h3><button class="secondary-btn" id="addSupplierBtn">＋ Поставщик</button></div><div class="supplier-totals" id="supplierTotals"></div><div id="suppliersList" class="stock-list"></div><div id="emptySuppliers" class="empty hidden"><b>Поставщиков пока нет</b><span>Добавьте поставщика, чтобы вести взаиморасчёты.</span></div></div>
+<div id="ledgerPanel" class="hidden"><div class="section-head inner-head"><h3>История операций</h3></div><div id="supplierLedger" class="ledger-list"></div><div id="emptyLedger" class="empty hidden"><b>Операций пока нет</b></div></div>
+</section>
+<section id="financeView" class="view">
+<div class="section-head"><div><div class="eyebrow">УПРАВЛЕНИЕ ДЕНЬГАМИ</div><h2>Финансы</h2></div><button class="secondary-btn" id="addExpenseBtn">＋ Расход</button></div>
+<div class="period-box"><div><label>С даты<input type="date" id="reportFrom"></label><label>По дату<input type="date" id="reportTo"></label></div><button class="primary-btn" id="applyReport">Показать отчёт</button></div>
+<div id="financeContent"></div>
+<div class="section-head inner-head"><h3>Журнал расходов</h3></div><div id="expensesList" class="ledger-list"></div><div id="emptyExpenses" class="empty hidden"><b>Расходов за период нет</b></div>
+</section>
+</main>
+<nav class="bottom-nav"><button class="nav-item active" data-view="ordersView"><span>▤</span>Заказы</button><button class="nav-item" data-view="stockView"><span>▦</span>Склад</button><button class="nav-item" data-view="financeView"><span>◷</span>Финансы</button></nav>
+</div>
 
-    <main>
-      <section id="ordersView" class="view active">
-        <div class="section-head"><div><div class="eyebrow">ОБЗОР</div><h2>Заказы</h2></div><button class="primary-btn" id="addOrderBtn">＋ Новый заказ</button></div>
-        <div class="stats-grid" id="stats"></div>
-        <div class="toolbar">
-          <input id="searchOrders" class="search" placeholder="Поиск: клиент, телефон, модель…" autocomplete="off">
-          <div class="filters">
-            <select id="statusFilter" aria-label="Фильтр по статусу">
-              <option value="all">Все статусы</option><option value="queue">Ожидает очереди</option><option value="work">В работе</option><option value="ready">Готов</option><option value="outsourced">На аутсорсинге</option>
-            </select>
-            <select id="sortOrders" aria-label="Сортировка"><option value="new">Сначала новые</option><option value="old">Сначала старые</option></select>
-          </div>
-        </div>
-        <div id="ordersList" class="orders-list"></div>
-        <div id="emptyOrders" class="empty hidden"><div class="empty-icon">▤</div><b>Заказов пока нет</b><span>Добавьте первый ремонт, чтобы начать учёт.</span><button class="primary-btn" id="emptyAddBtn">＋ Создать заказ</button></div>
-      </section>
+<dialog id="orderDialog" class="modal"><form id="orderForm" method="dialog">
+<div class="modal-head"><div><div class="eyebrow" id="orderFormEyebrow">НОВЫЙ РЕМОНТ</div><h2 id="orderDialogTitle">Новый заказ</h2></div><button type="button" class="close-btn" data-close="orderDialog">×</button></div>
+<input type="hidden" id="orderId"><div class="form-grid">
+<label>Имя клиента<input id="customer" required></label><label>Телефон<input id="phone" type="tel"></label>
+<label class="wide">Модель телефона<input id="model" required></label><label class="wide">Неисправность<textarea id="fault" rows="2" required></textarea></label>
+<label>Дата приёма<input id="received" type="date" required></label><label>Статус<select id="orderStatus"><option value="queue">Ожидает очереди</option><option value="work">В работе</option><option value="ready">Готов</option><option value="outsourced">На аутсорсинге</option></select></label>
+<label>Стоимость работы, ₽<input id="labor" type="number" min="0" value="0"></label><label>Скидка, ₽<input id="discount" type="number" min="0" value="0"></label>
+<label>Способ оплаты<select id="payment"><option value="unpaid">Не оплачено</option><option value="cash">Наличные</option><option value="transfer">Перевод</option><option value="card">Эквайринг</option></select></label><label>IMEI / серийный номер<input id="imei"></label>
+<label class="wide">Использованные детали <span class="hint">Себестоимость детали берётся из карточки склада.</span><div id="partsPicker" class="parts-picker"></div><button type="button" class="secondary-btn" id="addUsedPartBtn">＋ Добавить деталь</button></label>
+<label class="wide">Комментарий мастера<textarea id="comment" rows="2"></textarea></label></div>
+<div class="total-line"><span>Итого по заказу</span><strong id="orderTotal">0 ₽</strong></div><div class="modal-actions"><button type="button" class="secondary-btn" data-close="orderDialog">Отмена</button><button type="submit" class="primary-btn">Сохранить заказ</button></div>
+</form></dialog>
 
-      <section id="stockView" class="view">
-        <div class="section-head"><div><div class="eyebrow">ЗАПЧАСТИ</div><h2>Склад</h2></div><button class="primary-btn" id="addPartBtn">＋ Добавить</button></div>
-        <div class="stock-summary" id="stockSummary"></div>
-        <div id="stockList" class="stock-list"></div>
-        <div id="emptyStock" class="empty hidden"><div class="empty-icon">▦</div><b>Склад пуст</b><span>Добавьте запчасти и их стоимость.</span></div>
-      </section>
+<dialog id="partDialog" class="modal compact"><form id="partForm" method="dialog"><div class="modal-head"><div><div class="eyebrow">СКЛАД</div><h2 id="partDialogTitle">Новая деталь</h2></div><button type="button" class="close-btn" data-close="partDialog">×</button></div><input type="hidden" id="partId"><div class="form-grid">
+<label class="wide">Название детали<input id="partName" required></label><label>Модель<input id="partModel"></label><label>Количество<input id="partQty" type="number" min="0" value="1" required></label><label>Закупочная цена, ₽<input id="partCost" type="number" min="0" value="0"></label><label>Цена продажи, ₽<input id="partPrice" type="number" min="0" value="0"></label></div><div class="modal-actions"><button type="button" class="secondary-btn" data-close="partDialog">Отмена</button><button type="submit" class="primary-btn">Сохранить</button></div></form></dialog>
 
-      <section id="financeView" class="view">
-        <div class="section-head"><div><div class="eyebrow">ДЕНЬГИ</div><h2>Финансы</h2></div></div>
-        <div id="financeContent"></div>
-      </section>
-    </main>
+<dialog id="supplierDialog" class="modal compact"><form id="supplierForm" method="dialog"><div class="modal-head"><div><div class="eyebrow">КОНТРАГЕНТ</div><h2 id="supplierDialogTitle">Новый поставщик</h2></div><button type="button" class="close-btn" data-close="supplierDialog">×</button></div><input type="hidden" id="supplierId"><div class="form-grid"><label class="wide">Название / ФИО<input id="supplierName" required></label><label>Контактное лицо<input id="supplierContact"></label><label>Телефон<input id="supplierPhone" type="tel"></label><label class="wide">Комментарий<textarea id="supplierNote" rows="2"></textarea></label></div><div class="modal-actions"><button type="button" class="secondary-btn" data-close="supplierDialog">Отмена</button><button type="submit" class="primary-btn">Сохранить</button></div></form></dialog>
 
-    <nav class="bottom-nav">
-      <button class="nav-item active" data-view="ordersView"><span>▤</span>Заказы</button>
-      <button class="nav-item" data-view="stockView"><span>▦</span>Склад</button>
-      <button class="nav-item" data-view="financeView"><span>◷</span>Финансы</button>
-    </nav>
-  </div>
+<dialog id="purchaseDialog" class="modal compact"><form id="purchaseForm" method="dialog"><div class="modal-head"><div><div class="eyebrow">ПОСТАВКА</div><h2>Добавить закупку</h2></div><button type="button" class="close-btn" data-close="purchaseDialog">×</button></div><label>Поставщик<select id="purchaseSupplier" required></select></label><label>Дата закупки<input id="purchaseDate" type="date" required></label><label>Запчасть со склада<select id="purchasePart" required></select></label><div class="form-grid"><label>Количество<input id="purchaseQty" type="number" min="1" value="1" required></label><label>Цена за штуку, ₽<input id="purchaseUnitCost" type="number" min="0" value="0" required></label></div><label>Номер счёта / комментарий<input id="purchaseNote"></label><div class="hint">Закупка увеличит остаток склада и долг перед поставщиком. Оплату можно внести полностью или частично отдельно.</div><div class="modal-actions"><button type="button" class="secondary-btn" data-close="purchaseDialog">Отмена</button><button type="submit" class="primary-btn">Добавить закупку</button></div></form></dialog>
 
-  <dialog id="orderDialog" class="modal">
-    <form id="orderForm" method="dialog">
-      <div class="modal-head"><div><div class="eyebrow" id="orderFormEyebrow">НОВЫЙ РЕМОНТ</div><h2 id="orderDialogTitle">Новый заказ</h2></div><button type="button" class="close-btn" data-close="orderDialog">×</button></div>
-      <input type="hidden" id="orderId">
-      <div class="form-grid">
-        <label>Имя клиента<input id="customer" required placeholder="Например, Иван"></label>
-        <label>Телефон<input id="phone" type="tel" placeholder="+7 900 000-00-00"></label>
-        <label class="wide">Модель телефона<input id="model" required placeholder="Например, iPhone 15 Pro"></label>
-        <label class="wide">Неисправность<textarea id="fault" rows="2" required placeholder="Опишите проблему"></textarea></label>
-        <label>Дата принятия<input id="received" type="date" required></label>
-        <label>Статус<select id="orderStatus"><option value="queue">Ожидает очереди</option><option value="work">В работе</option><option value="ready">Готов</option><option value="outsourced">На аутсорсинге</option></select></label>
-        <label>Стоимость работы, ₽<input id="labor" type="number" min="0" step="1" value="0"></label>
-        <label>Скидка, ₽<input id="discount" type="number" min="0" step="1" value="0"></label>
-        <label>Способ оплаты<select id="payment"><option value="unpaid">Не оплачено</option><option value="cash">Наличные</option><option value="transfer">Перевод</option><option value="card">Эквайринг</option></select></label>
-        <label>IMEI / серийный номер<input id="imei" placeholder="Необязательно"></label>
-        <label class="wide">Использованные детали <span class="hint">Добавьте детали со склада — остаток спишется после сохранения.</span>
-          <div id="partsPicker" class="parts-picker"></div>
-          <button type="button" class="secondary-btn" id="addUsedPartBtn">＋ Добавить деталь</button>
-        </label>
-        <label class="wide">Комментарий мастера<textarea id="comment" rows="2" placeholder="Дополнительная информация"></textarea></label>
-      </div>
-      <div class="total-line"><span>Итого по заказу</span><strong id="orderTotal">0 ₽</strong></div>
-      <div class="modal-actions"><button type="button" class="secondary-btn" data-close="orderDialog">Отмена</button><button type="submit" class="primary-btn">Сохранить заказ</button></div>
-    </form>
-  </dialog>
+<dialog id="supplierTxnDialog" class="modal compact"><form id="supplierTxnForm" method="dialog"><div class="modal-head"><div><div class="eyebrow">ВЗАИМОРАСЧЁТЫ</div><h2 id="supplierTxnTitle">Операция</h2></div><button type="button" class="close-btn" data-close="supplierTxnDialog">×</button></div><input type="hidden" id="txnSupplierId"><input type="hidden" id="txnType"><label>Дата<input id="txnDate" type="date" required></label><label>Сумма, ₽<input id="txnAmount" type="number" min="0.01" step="0.01" required></label><label>Комментарий<input id="txnNote"></label><div class="hint" id="txnHint"></div><div class="modal-actions"><button type="button" class="secondary-btn" data-close="supplierTxnDialog">Отмена</button><button type="submit" class="primary-btn">Сохранить операцию</button></div></form></dialog>
 
-  <dialog id="quickDialog" class="modal compact">
-    <form id="quickForm" method="dialog">
-      <div class="modal-head"><div><div class="eyebrow">БЫСТРОЕ ДЕЙСТВИЕ</div><h2 id="quickTitle">Изменить заказ</h2></div><button type="button" class="close-btn" data-close="quickDialog">×</button></div>
-      <input type="hidden" id="quickOrderId">
-      <div id="quickBody"></div>
-      <div class="modal-actions"><button type="button" class="secondary-btn" data-close="quickDialog">Отмена</button><button type="submit" class="primary-btn">Сохранить</button></div>
-    </form>
-  </dialog>
-
-  <dialog id="partDialog" class="modal compact">
-    <form id="partForm" method="dialog">
-      <div class="modal-head"><div><div class="eyebrow">СКЛАД ЗАПЧАСТЕЙ</div><h2 id="partDialogTitle">Новая деталь</h2></div><button type="button" class="close-btn" data-close="partDialog">×</button></div>
-      <input type="hidden" id="partId">
-      <div class="form-grid">
-        <label class="wide">Название детали<input id="partName" required placeholder="Дисплей iPhone 13"></label>
-        <label>Совместимая модель<input id="partModel" placeholder="iPhone 13"></label>
-        <label>Количество<input id="partQty" type="number" min="0" step="1" value="1" required></label>
-        <label>Закупочная цена, ₽<input id="partCost" type="number" min="0" step="1" value="0"></label>
-        <label>Цена продажи, ₽<input id="partPrice" type="number" min="0" step="1" value="0"></label>
-      </div>
-      <div class="modal-actions"><button type="button" class="secondary-btn" data-close="partDialog">Отмена</button><button type="submit" class="primary-btn">Сохранить</button></div>
-    </form>
-  </dialog>
-
-  <dialog id="detailDialog" class="modal"></dialog>
-  <div id="toast" class="toast" role="status"></div>
-  <script src="./app.js"></script>
-</body>
-</html>
+<dialog id="expenseDialog" class="modal compact"><form id="expenseForm" method="dialog"><div class="modal-head"><div><div class="eyebrow">РАСХОДЫ БИЗНЕСА</div><h2>Добавить расход</h2></div><button type="button" class="close-btn" data-close="expenseDialog">×</button></div><div class="form-grid"><label>Категория<select id="expenseCategory"><option>Аренда</option><option>Зарплата</option><option>Реклама</option><option>Коммунальные услуги</option><option>Доставка</option><option>Налоги и сборы</option><option>Прочее</option></select></label><label>Дата<input id="expenseDate" type="date" required></label><label class="wide">Сумма, ₽<input id="expenseAmount" type="number" min="0.01" step="0.01" required></label><label class="wide">Комментарий<input id="expenseNote"></label></div><div class="modal-actions"><button type="button" class="secondary-btn" data-close="expenseDialog">Отмена</button><button type="submit" class="primary-btn">Сохранить расход</button></div></form></dialog>
+<div id="toast" class="toast" role="status"></div><script src="./app.js"></script></body></html>

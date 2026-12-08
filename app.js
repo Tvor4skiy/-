@@ -17,12 +17,38 @@ async function syncToCloud(){if(!cloudClient||!cloudUser||applyingCloud)return;s
 function subscribeCloud(){if(!cloudClient||!cloudUser||cloudChannel)return;cloudChannel=cloudClient.channel("repair-data-"+cloudUser.id).on("postgres_changes",{event:"UPDATE",schema:"public",table:"repair_data",filter:"user_id=eq."+cloudUser.id},payload=>{if(payload.new?.payload&&!cloudSaveTimer){applyCloudPayload(payload.new.payload);setCloudStatus("Получены изменения с другого устройства","Данные обновлены из облака.")}}).subscribe()}
 function openCloudDialog(){const cfg=cloudConfig();$("supabaseUrl").value=cfg.url||"";$("supabaseAnon").value=cfg.key||"";$("companyName").value=data.company?.name||"";$("companyPhone").value=data.company?.phone||"";$("companyInn").value=data.company?.inn||"";$("companyAddress").value=data.company?.address||"";$("companyTerms").value=data.company?.terms||"";initCloudClient();if(cloudUser){$("cloudEmail").value=cloudUser.email||"";setCloudStatus("Подключено: "+cloudUser.email)}$("cloudDialog").showModal()}
 $("cloudBtn").onclick=openCloudDialog;
-$("saveCloudConfig").onclick=()=>{if(saveCloudConfig())setCloudStatus("Настройки сохранены","Теперь войдите в аккаунт Supabase.")};
-$("cloudSignIn").onclick=async()=>{const cfg=cloudConfig();if(cfg.url!==$("supabaseUrl").value.trim().replace(/\/$/,"")||cfg.key!==$("supabaseAnon").value.trim()){if(!saveCloudConfig())return}if(!cloudClient&&!saveCloudConfig())return;if(!cloudClient){toast("Не удалось подключить Supabase SDK");return}const {data:r,error}=await cloudClient.auth.signInWithPassword({email:$("cloudEmail").value.trim(),password:$("cloudPassword").value});if(error){setCloudStatus("Ошибка входа",error.message);toast("Не удалось войти")}else{cloudUser=r.user;setCloudStatus("Вход выполнен","Загружаем данные из облака…")}};
-$("cloudSignUp").onclick=async()=>{const cfg=cloudConfig();if(cfg.url!==$("supabaseUrl").value.trim().replace(/\/$/,"")||cfg.key!==$("supabaseAnon").value.trim()){if(!saveCloudConfig())return}if(!cloudClient&&!saveCloudConfig())return;const {data:r,error}=await cloudClient.auth.signUp({email:$("cloudEmail").value.trim(),password:$("cloudPassword").value});if(error){setCloudStatus("Ошибка регистрации",error.message);toast("Не удалось создать аккаунт")}else{setCloudStatus("Регистрация отправлена","Если включено подтверждение email, откройте письмо Supabase и подтвердите адрес.");if(r.session){cloudUser=r.user;setCloudStatus("Аккаунт создан","Загружаем данные из облака…")}}};
-$("cloudSignOut").onclick=async()=>{if(cloudClient)await cloudClient.auth.signOut();cloudUser=null;setCloudStatus("Вы вышли из облака")};
-$("cloudSyncNow").onclick=()=>syncToCloud();
-$("saveCompany").onclick=()=>{data.company={name:$("companyName").value.trim()||"Сервисный центр",phone:$("companyPhone").value.trim(),inn:$("companyInn").value.trim(),address:$("companyAddress").value.trim(),terms:$("companyTerms").value.trim()};save();toast("Реквизиты квитанций сохранены")};
+// Delegated handlers for the cloud dialog: more reliable on mobile Safari/iOS.
+document.addEventListener("click",async e=>{
+ const b=e.target.closest("#saveCloudConfig,#cloudSignIn,#cloudSignUp,#cloudSignOut,#cloudSyncNow,#saveCompany");
+ if(!b)return;
+ e.preventDefault();
+ try{
+  if(b.id==="saveCloudConfig"){if(saveCloudConfig())setCloudStatus("Настройки сохранены","Теперь войдите в аккаунт Supabase.");}
+  else if(b.id==="cloudSignIn"){
+   const cfg=cloudConfig();
+   if(cfg.url!==$("supabaseUrl").value.trim().replace(/\/$/,"")||cfg.key!==$("supabaseAnon").value.trim()){if(!saveCloudConfig())return;}
+   if(!cloudClient&&!saveCloudConfig())return;
+   if(!cloudClient){toast("Не удалось подключить Supabase SDK");return;}
+   const {data:r,error}=await cloudClient.auth.signInWithPassword({email:$("cloudEmail").value.trim(),password:$("cloudPassword").value});
+   if(error){setCloudStatus("Ошибка входа",error.message);toast("Не удалось войти");}
+   else{cloudUser=r.user;setCloudStatus("Вход выполнен","Загружаем данные из облака…");}
+  }
+  else if(b.id==="cloudSignUp"){
+   const cfg=cloudConfig();
+   if(cfg.url!==$("supabaseUrl").value.trim().replace(/\/$/,"")||cfg.key!==$("supabaseAnon").value.trim()){if(!saveCloudConfig())return;}
+   if(!cloudClient&&!saveCloudConfig())return;
+   const {data:r,error}=await cloudClient.auth.signUp({email:$("cloudEmail").value.trim(),password:$("cloudPassword").value});
+   if(error){setCloudStatus("Ошибка регистрации",error.message);toast("Не удалось создать аккаунт");}
+   else{setCloudStatus("Регистрация отправлена","Если включено подтверждение email, откройте письмо Supabase и подтвердите адрес.");if(r.session){cloudUser=r.user;setCloudStatus("Аккаунт создан","Загружаем данные из облака…");}}
+  }
+  else if(b.id==="cloudSignOut"){if(cloudClient)await cloudClient.auth.signOut();cloudUser=null;setCloudStatus("Вы вышли из облака");}
+  else if(b.id==="cloudSyncNow"){await syncToCloud();}
+  else if(b.id==="saveCompany"){
+   data.company={name:$("companyName").value.trim()||"Сервисный центр",phone:$("companyPhone").value.trim(),inn:$("companyInn").value.trim(),address:$("companyAddress").value.trim(),terms:$("companyTerms").value.trim()};
+   save();toast("Реквизиты квитанций сохранены");
+  }
+ }catch(err){console.error(err);setCloudStatus("Ошибка действия",err?.message||"Неизвестная ошибка");toast("Не удалось выполнить действие");}
+},true);
 function uid(){return crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random()}
 function today(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`}
 function money(n){return (Number(n)||0).toLocaleString("ru-RU",{maximumFractionDigits:2})+" ₽"}
